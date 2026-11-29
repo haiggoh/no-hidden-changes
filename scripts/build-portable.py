@@ -60,6 +60,12 @@ COPY_FILES = [
     "hooks/reconcile-check.sh",
     "scripts/sudo-in-terminal.sh",
     "skills/no-hidden-changes/SKILL.md",
+    "skills/no-hidden-changes/references/automation-survey-and-records.md",
+    "skills/no-hidden-changes/references/derived-copies.md",
+    "skills/no-hidden-changes/references/editing-files-safely.md",
+    "skills/no-hidden-changes/references/first-run-reconciliation.md",
+    "skills/no-hidden-changes/references/native-paths.md",
+    "skills/no-hidden-changes/references/version-control-history.md",
 ]
 
 # component metadata per C2/C3 vocabulary (adaptation class / evidence level / surfaces)
@@ -73,6 +79,10 @@ COMPONENTS = [
      "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
      "surfaces": {"chat": True, "cowork": True, "code": True},
      "notes": "pure guidance; strict-YAML frontmatter pinned by tests, portable/ tree included"},
+    {"path": "skills/no-hidden-changes/references", "kind": "skill",
+     "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
+     "surfaces": {"chat": True, "cowork": True, "code": True},
+     "notes": "the skill's detail (reasoning, worked examples, incidents) that SKILL.md points at"},
     {"path": "hooks/hooks.json", "kind": "hooks",
      "adaptation_class": "mechanical", "evidence_level": "source-inspected",
      "surfaces": {"chat": False, "cowork": True, "code": True},

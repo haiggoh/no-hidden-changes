@@ -1,0 +1,9 @@
+# Survey before you build, and document what you install — detail
+
+Moved verbatim from `SKILL.md` § "Survey before you build, and document what you install" in 2.1.5. `SKILL.md` keeps the imperative rules; this file keeps the reasoning, worked examples and incidents.
+
+Durable automation — a hook, cron job, launch agent, watcher, or background script — is bracketed by two hidden-state traps, one on each side of building it.
+
+**Before building — survey.** Reaching for the most salient tool (a fresh cron, a new script) risks duplicating machinery that already exists. A second mechanism doing a job the first already does is hidden state in the *read* direction: each native surface (the crontab, the launch-agent folder, a hooks config) shows only *itself*, so none of them reveals the duplicate, and a later session meets redundant or conflicting behavior with no single place that explains it. So first scan the surfaces that already hold automation — hooks config, `crontab`, launch agents, `~/.claude/scripts`, scheduled tasks, and your own notes/memory — and extend what's there instead of adding a rival.
+
+**After building — document.** Installing background machinery without recording it anywhere is a hidden change in the *write* direction: the environment now behaves in a way no native UI attributes to anything, so the next session (or user) sees effects with no visible cause and can't tell what installed them, when they fire, or whether they're safe to touch. That's the empty-menu lie, aimed at background behavior instead of a listing. The moment you create durable automation, record it in the most discoverable place available — a memory/index entry, a comment at the install site, a README line — naming the mechanism, the trigger that fires it, and where it lives. Undocumented automation is invisible automation: findable by luck, not by search.

@@ -58,6 +58,9 @@ def test_host_to_portable_file_set_is_pinned():
     be silently absent from portable/ while every other test stays green."""
     for s in sorted(ROOT.glob("skills/*/SKILL.md")):
         assert (PORTABLE / s.relative_to(ROOT)).is_file(), f"host skill missing: {s}"
+    # SKILL.md points at its references/; a portable copy without them ships dangling pointers
+    for r in sorted(ROOT.glob("skills/*/references/*.md")):
+        assert (PORTABLE / r.relative_to(ROOT)).is_file(), f"skill reference missing from portable/: {r}"
     hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8"))
     for rel in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s\"'\\]+)", json.dumps(hooks)):
         assert (PORTABLE / rel).is_file(), f"hook script missing from portable/: {rel}"
