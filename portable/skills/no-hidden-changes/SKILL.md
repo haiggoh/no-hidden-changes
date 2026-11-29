@@ -33,7 +33,7 @@ If the honest answer is "no — it'll look empty, absent, or wrong," the solutio
 
 ## The rule is symmetric: stale state lies too
 
-Hiding is not only an act of *removal* — it is also *failing to restore*. If a change hid or filtered something for a documented reason ("hide the models the gateway can't serve"), and reality later changes so that reason no longer holds, then continuing to hide it makes the native view lie in the other direction: it now understates what is actually available.
+Hiding also means *failing to restore*: once the documented reason for hiding something no longer holds, keeping it hidden understates what is actually available. Detail: `references/stale-state.md`.
 
 Restoring the item **in the spirit of the change's original, documented intent, and telling the user you did it**, is therefore not a hidden change — it is the honest correction. Reflecting real, current state outranks re-asking permission to apply logic the user already approved. Automatic restoration is safe when it is:
 
@@ -43,12 +43,12 @@ Restoring the item **in the spirit of the change's original, documented intent, 
 
 ## Publishing a change: bump the version
 
-Bump the version (`plugin.json` or the equivalent manifest) on every published change: the same version string with different behaviour is a hidden change. Detail: `references/version-control-history.md`.
+Bump the version (`plugin.json` or the equivalent manifest) on every published change: same version, different behaviour is a hidden change. Detail: `references/version-control-history.md`.
 
 ## Survey before you build, and document what you install
 
-- **Before building — survey** the surfaces that already hold automation (hooks config, `crontab`, launch agents, `~/.claude/scripts`, scheduled tasks, your notes/memory) and extend what is there instead of adding a rival: a duplicate hides from every native view.
-- **After building — document** it in the most discoverable place (a memory/index entry, a comment at the install site, a README line), naming the mechanism, its trigger and where it lives.
+- **Before building, survey** the surfaces that already hold automation (hooks config, `crontab`, launch agents, `~/.claude/scripts`, scheduled tasks, notes/memory) and extend what is there instead of adding a rival.
+- **After building, document** it where it is most discoverable (a memory/index entry, an install-site comment, a README line): mechanism, trigger, location.
 
 Detail: `references/automation-survey-and-records.md`.
 
@@ -58,30 +58,28 @@ An installed plugin cache (`~/.claude/plugins/cache/<owner>/<plugin>/<version>/`
 
 The next update silently reverts it, and it never ships.
 
-- **Find the writer and change that:** locate the source repo (`homepage`/`repository` in `plugin.json`, a local clone, or a fresh clone), ship it, refresh the installed copy. No source? Ask; never quietly edit the cache. A stopgap cache edit is unfinished until recorded durably (the file, the change, and that an update reverts it).
+- **Find the writer and change that:** the source repo (`homepage`/`repository` in `plugin.json`, a local clone, or a fresh clone); ship it, then refresh the installed copy. No source? Ask; never quietly edit the cache. A stopgap cache edit is unfinished until recorded durably (file, change, and that an update reverts it).
 - **Confirm which copy your change must reach:** an installed copy older than the repo runs older code.
-- **Test from the checkout:** `claude --plugin-dir <checkout>`. A relative-path local marketplace COPIES, and `plugin update` is version-gated (exit 0, nothing copied): bump the dev version each round; verify by an observable change in the installed path, never an exit code.
-- **Generated file?** Patch the generator and its test, not the output.
+- **Test from the checkout:** `claude --plugin-dir <checkout>`. A relative-path local marketplace COPIES and `plugin update` is version-gated (exit 0, nothing copied): bump the dev version each round, and remove a dev marketplace when done or it shadows the real one. A `mode: "link"` source needs a human in a real terminal: never plan an agent loop around it. Verify by an observable change in the installed path, never an exit code.
+- **Generated file?** Patch the generator and add the assertion to its tests, mutation-checked.
 
 Detail: `references/derived-copies.md`.
 
 ## Keep history honest: branch, stage by path, never rewrite
 
-The same discoverability test applies to version control, where the "native UI" is the history itself.
-
-- **Branch per topic**, commit in coherent units, say WHY. If one change could be rejected while the other still merges, they are separate branches.
-- **A shared checkout's branch is global state** (symlinks, a plugin cache, a launcher): use `git worktree add`, never switch it.
+- **Branch per topic**, commit in coherent units, say WHY; if one change could be rejected while the other still merges, they are separate branches. Mixed work already in the tree stays on a named checkpoint branch (never the default) until the split is verified.
+- **A shared checkout's branch is global state** (symlinks, a plugin cache, a launcher): use `git worktree add`; if a switch was unavoidable, put it back.
 - **Stage by path**, never `git add -A` / `git add .`; check `git diff --staged` before committing.
-- **New private file?** Run `git check-ignore -v <path>` before its first commit: no output is the warning.
-- **Never force-push or move a published tag unasked.** Merge, never rebase, into a pushed branch; fix forward as the next version; publish an asset before a documented URL points at it. A force-push does not remove a leaked secret.
-- **EXCEPTION:** a tag whose own commit has disagreeing version surfaces is fixed and moved, saying so plainly.
+- **New private file?** Run `git check-ignore -v <path>` before its first commit: no output is the warning. A published secret needs rotation and removal; neither a `.gitignore` edit nor a force-push remediates it.
+- **Never force-push or move a published tag unasked.** Merge, never rebase, into a pushed branch; fix forward as the next version; publish an asset before a documented URL points at it.
+- **The one EXCEPTION:** a tag whose own commit has disagreeing version surfaces is fixed and moved, saying so plainly; any other post-tag mistake still fixes forward.
 
 Detail: `references/version-control-history.md`.
 
 ## Editing a file: make it recoverable first, and keep its mode
 
-- **Back up before editing uncommitted work:** `git status --porcelain <path>` non-empty ⇒ take a timestamped copy or commit it first. Tracked is not recoverable; never clobber changes you did not make.
-- **Preserve file permissions:** a redirect-and-`mv` rewrite recreates the file at the default umask (a `600` secrets file becomes 644). Prefer in-place edits, or capture and restore the mode.
+- **Back up before editing uncommitted work:** `git status --porcelain <path>` non-empty ⇒ first a timestamped copy (match the repo's backup convention, if any) or a commit staged by path on the right branch. Tracked is not recoverable; never clobber changes you did not make.
+- **Preserve file permissions:** a redirect-and-`mv` rewrite recreates the file at the default umask (a `600` secrets file becomes 644). Prefer in-place edits; otherwise capture the mode (`stat -f %Sp`), restore it with `chmod`, and compare before and after.
 
 Detail: `references/editing-files-safely.md`.
 
@@ -91,9 +89,7 @@ Reach first for what the tool ships with: per-item toggles, documented settings,
 
 ### When the native path needs a human, hand it over — do not route around it
 
-A command that needs a human (macOS `sudo` has no TTY in an agent's shell) is handed over, never routed around nor reported done because it was attempted: `scripts/sudo-in-terminal.sh --command "<cmd>" --verify '<test>' --label "<what>"` opens it in Terminal.app and reports `VERIFIED` / `NOT_VERIFIED`. Always pass `--verify`: an already-correct state prints `ALREADY_SATISFIED` and opens no window.
-
-Detail and a worked example: `references/native-paths.md`.
+A command that needs a human (macOS `sudo` has no TTY in an agent's shell) is handed over, never routed around or reported done for being attempted: `scripts/sudo-in-terminal.sh --command "<cmd>" --verify '<test>' --label "<what>"` opens it in Terminal.app and reports `VERIFIED` / `NOT_VERIFIED`. Always pass `--verify`: an already-correct state prints `ALREADY_SATISFIED` and opens no window. Detail: `references/native-paths.md`.
 
 ## When hidden state is truly unavoidable
 
@@ -101,7 +97,7 @@ Sometimes there is no native mechanism. Then treat invisibility as a real cost, 
 
 ## Reconcile with the user's existing guidance
 
-On the first session after install on a machine (a SessionStart banner announces it), reconcile this rule with the user's memories / `CLAUDE.md` / `AGENTS.md` and take a one-time automation census. Triage silently first: nothing found ⇒ one 🟢 line, then the request; findings ⇒ one 🟡 line, then per item — quote contradictions **verbatim**, default to keeping the user's instruction, never blind-apply, never auto-commit `AGENTS.md`, record declines. Write the marker only after the pass completes; a dismissed pass writes the snooze marker.
+On the first session after install on a machine (a SessionStart banner announces it), and reactively when the rule is about to apply, reconcile it with the user's memories / `CLAUDE.md` / `AGENTS.md`; the first pass also takes a one-time automation census. Triage silently first: nothing ⇒ one 🟢 line, then the request; findings ⇒ one 🟡 line, then per item — quote contradictions **verbatim**, default to keeping the user's instruction, never blind-apply, never auto-commit `AGENTS.md`, record declines. Write the marker only after the pass completes; a dismissed pass writes the snooze marker.
 
 Read `references/first-run-reconciliation.md` before running the pass (marker paths, snooze states, census rules).
 

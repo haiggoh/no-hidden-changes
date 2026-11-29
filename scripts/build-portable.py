@@ -65,6 +65,7 @@ COPY_FILES = [
     "skills/no-hidden-changes/references/editing-files-safely.md",
     "skills/no-hidden-changes/references/first-run-reconciliation.md",
     "skills/no-hidden-changes/references/native-paths.md",
+    "skills/no-hidden-changes/references/stale-state.md",
     "skills/no-hidden-changes/references/version-control-history.md",
 ]
 
