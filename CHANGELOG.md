@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.1.5] — 2026-11-29
+
+### Changed — SKILL.md back within check-code's 1500-word budget (was 3658; now 1493)
+
+The imperative rules stay in `skills/no-hidden-changes/SKILL.md`; reasoning, worked examples and
+incident history moved **verbatim** into `skills/no-hidden-changes/references/` (nothing deleted).
+Each section that lost detail keeps its rules as one-liners plus a `Detail:` pointer:
+
+| Section in SKILL.md | Detail now in |
+|---|---|
+| The rule is symmetric: stale state lies too (the explanation) | `references/stale-state.md` |
+| Publishing a change: bump the version (the rationale) | `references/version-control-history.md` |
+| Survey before you build, and document what you install | `references/automation-survey-and-records.md` |
+| Edit the source, not the derived copy (why, the measured incident, finding the writer, the plugin-testing recipe, generated files) | `references/derived-copies.md` |
+| Keep history honest: branch, stage by path, never rewrite (all six paragraphs, incl. the broken-release tag EXCEPTION) | `references/version-control-history.md` |
+| Editing a file: make it recoverable first, and keep its mode | `references/editing-files-safely.md` |
+| When the native path needs a human (the `sudo-in-terminal.sh` walkthrough and example) + Canonical anti-pattern | `references/native-paths.md` |
+| Reconcile with the user's existing guidance (the whole first-run procedure: triage, surfacing, persisting, markers, snooze, automation census) | `references/first-run-reconciliation.md` |
+
+- Verified by a conservation check: every original paragraph is present verbatim in SKILL.md or
+  in exactly one reference; every backticked token, `ENV_NAME` and `--flag` survives; the
+  frontmatter `description` is byte-identical.
+- An independent review by a non-Anthropic model asked whether SKILL.md alone still lets an agent
+  apply every rule; the 11 rules it found reachable only from references are now stated in
+  SKILL.md (e.g. remove a dev marketplace when done; a leaked secret needs rotation, not a
+  `.gitignore` edit; the tag-move exception is the only one; reconcile reactively, not only on
+  first run).
+- `scripts/build-portable.py` copies the references into `portable/`; `tests/test_portable.py`
+  fails if any `skills/*/references/*.md` is missing there.
+
 ## [2.1.4] — 2026-11-26
 
 ### Changed — merge, don't rebase, a published branch (plan 2026-11-26-merge-not-rebase-published-branches)
