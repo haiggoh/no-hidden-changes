@@ -36,5 +36,5 @@ def test_tool_artifact_removal_trigger_in_skill():
 def test_producer_rule_in_detail():
     detail = DETAIL.read_text(encoding="utf-8")
     for phrase in ("name the producer", "stop it", "notice-only watch for reappearance",
-                   "fixed once, may recur", "until the producer is disabled"):
+                   "fixed once, may recur", "or its return is watched"):
         assert phrase in detail, phrase
