@@ -28,11 +28,13 @@ def test_skill_md_body_within_budget():
 def test_tool_artifact_removal_trigger_in_skill():
     text = body(SKILL)
     assert "Tool-made artifact removed?" in text
-    assert "references/editing-files-safely.md" in text  # the section links the detail file
+    assert "stop or watch; record" in text  # the delivered imperative, not just the trigger
+    # the section links the detail file AFTER the trigger, not via a pre-existing line
+    assert text.index("references/editing-files-safely.md", text.index("Tool-made artifact removed?"))
 
 
 def test_producer_rule_in_detail():
     detail = DETAIL.read_text(encoding="utf-8")
-    assert "producer" in detail
-    assert re.search(r"stop\b.{0,60}\bwatch\b", detail, re.S)
-    assert "fixed once, may recur" in detail
+    for phrase in ("name the producer", "stop it", "notice-only watch for reappearance",
+                   "fixed once, may recur", "until the producer is disabled"):
+        assert phrase in detail, phrase

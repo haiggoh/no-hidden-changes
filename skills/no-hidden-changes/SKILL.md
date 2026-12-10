@@ -81,7 +81,7 @@ Detail: `references/version-control-history.md`.
 - **Back up before editing uncommitted work:** `git status --porcelain <path>` non-empty ⇒ first a timestamped copy (match the repo's backup convention, if any) or a commit staged by path on the right branch. Tracked is not recoverable; never clobber changes you did not make.
 - **Preserve file permissions:** a redirect-and-`mv` rewrite recreates the file at the default umask (a `600` secrets file becomes 644). Prefer in-place edits; otherwise capture the mode (`stat -f %Sp`), restore it with `chmod`, and compare before and after.
 
-- **Tool-made artifact removed?** Name producer; stop or watch it.
+- **Tool-made artifact removed?** Name producer; stop or watch; record.
 
 Detail: `references/editing-files-safely.md`.
 

@@ -4,8 +4,8 @@
 
 ### Added — removing a tool-created artifact is unfinished until its producer is dealt with
 
-- obs 0213: `SKILL.md` § "Editing or removing a file safely" gains the rule: when the removed or archived artifact was produced by a tool (init command, generator, launcher), name the producer and either stop it (its config) or install a notice-only watch for reappearance (trigger chosen via the measure-twice rules), and record which. A removal whose producer is unknown and unwatched is reported as "fixed once, may recur". Reasoning and incident in `references/editing-files-safely.md`.
-- `tests/test_skill_text.py` pins the trigger line, the detail-file link, the producer / stop-or-watch rule, the "fixed once, may recur" wording, and the 1500-word SKILL.md body budget. Mutation-checked: deleting each pinned phrase turns its test RED on the assertion.
+- obs 0213: `SKILL.md` § "Editing or removing a file safely" gains the trigger bullet — "Tool-made artifact removed? Name producer; stop or watch; record." The full rule (stop the producer's config or install a notice-only watch for reappearance via the measure-twice rules, record which, and report an unknown/unwatched removal as "fixed once, may recur") lives in `references/editing-files-safely.md`, linked from that section.
+- `tests/test_skill_text.py` pins the trigger line AND the imperative bullet in SKILL.md, the detail-file link scoped to that section, the producer / stop / watch / report phrases in the detail file, and the 1500-word SKILL.md body budget. Mutation-checked: deleting each pinned phrase turns its test RED on the assertion.
 - SKILL.md body 1498/1500 words; `portable/` regenerated with `scripts/build-portable.py`.
 - Suite: hook 56/56 PASS, sudo ALL PASS, pytest 10/10 (7 baseline + 3 new).
 

@@ -1,6 +1,6 @@
 # Editing or removing a file safely — detail
 
-Moved verbatim from `SKILL.md` § "Editing a file: make it recoverable first, and keep its mode" in 2.1.5 (section renamed "Editing or removing a file safely" in 2.1.6). `SKILL.md` keeps the imperative rules; this file keeps the reasoning, worked examples and incidents.
+Moved verbatim from `SKILL.md` § "Editing a file: make it recoverable first, and keep its mode" in 2.1.5 (section renamed "Editing or removing a file safely" in 2.2.0). `SKILL.md` keeps the imperative rules; this file keeps the reasoning, worked examples and incidents.
 
 Two silent ways an edit destroys something the user cannot see going.
 
@@ -8,4 +8,4 @@ Two silent ways an edit destroys something the user cannot see going.
 
 **Preserve file permissions when rewriting.** `jq/sed ... > tmp && mv tmp file` (and plain `> file` recreation) makes a NEW file at the default umask, often 644 — silently widening a `600` secrets file such as a config holding an API key. Prefer in-place edits (the Edit tool, `sed -i`) that keep the inode's mode. If you must redirect-and-move, capture the original mode first (`stat -f %Sp` on macOS; `ls -l` can show an `@` xattr marker) and restore it with an explicit `chmod`, then compare before and after for anything sensitive.
 
-**Removing or archiving something a tool created.** If the artifact was produced by a tool (an init command, a generator, a launcher) rather than by a person, the removal is unfinished until you **name the producer** and either **stop it** (its config) or **install a notice-only watch for reappearance** (choose the trigger via the measure-twice rules), and **record which** you did. A removal whose producer is unknown and unwatched is reported as "fixed once, may recur". Deleting a generated artifact treats the symptom: until the producer is disabled or its return is watched, the fix silently expires the next time the producer runs.
+**Removing, archiving, or relocating something a tool created.** If the artifact was produced by a tool (an init command, a generator, a launcher) rather than by a person, the removal is unfinished until you **name the producer** and either **stop it** (its config) or **install a notice-only watch for reappearance** (choose the trigger via the measure-twice rules), and **record which** you did. A removal whose producer is unknown and unwatched is reported as "fixed once, may recur". Deleting a generated artifact treats the symptom: until the producer is disabled or its return is watched, the fix silently expires the next time the producer runs.
