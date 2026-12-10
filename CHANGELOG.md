@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.0] — 2026-12-10 — obs 0213: removing a tool-created artifact needs its producer stopped or watched
+
+### Added — removing a tool-created artifact is unfinished until its producer is dealt with
+
+- obs 0213: `SKILL.md` § "Editing or removing a file safely" gains the rule: when the removed or archived artifact was produced by a tool (init command, generator, launcher), name the producer and either stop it (its config) or install a notice-only watch for reappearance (trigger chosen via the measure-twice rules), and record which. A removal whose producer is unknown and unwatched is reported as "fixed once, may recur". Reasoning and incident in `references/editing-files-safely.md`.
+- `tests/test_skill_text.py` pins the trigger line, the detail-file link, the producer / stop-or-watch rule, the "fixed once, may recur" wording, and the 1500-word SKILL.md body budget. Mutation-checked: deleting each pinned phrase turns its test RED on the assertion.
+- SKILL.md body 1498/1500 words; `portable/` regenerated with `scripts/build-portable.py`.
+- Suite: hook 56/56 PASS, sudo ALL PASS, pytest 10/10 (7 baseline + 3 new).
+
 ## [2.1.5] — 2026-11-29
 
 ### Changed — SKILL.md back within check-code's 1500-word budget (was 3658; now 1493)

@@ -76,21 +76,21 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "38802447f654415eefb0bc9eaa10037422b363ab2d1def4dcee8f9f7ed7e27b7",
+    ".claude-plugin/plugin.json": "acf23b90b45df72f81dd4e449210bcf430bdf512af28558bed7a6ff20ac4efc2",
     "hooks/hooks.json": "6380fb8d1b447982b7211f74a8a931252d28281542f365a0ca7ebed30aae6e1a",
     "hooks/reconcile-check.sh": "27f0ba588020fdc94fd57493a8a7c6f6ece60ebe9263c0b85d5c2f1c3d15bf7c",
     "scripts/sudo-in-terminal.sh": "1bef986107db13752883eee4e357fa3e103f4502083d2db0ea1cb656abe9ba53",
-    "skills/no-hidden-changes/SKILL.md": "1b5816c24bbac939718d54d037b69f5177cd1231d454129b05d83e2c48845b31",
+    "skills/no-hidden-changes/SKILL.md": "1bf6e99badafed782237049c81d3831456c696086a3a7bf4f9e03e1be9dc2839",
     "skills/no-hidden-changes/references/automation-survey-and-records.md": "9dc8d56744b22c919cd5ec27cf901cfb20351c0ecfba49a2943e36fbd3580124",
     "skills/no-hidden-changes/references/derived-copies.md": "9b6ebacc5dff94f54068ea1ce49284a21290332ecbc6bed110bfdde84e8ed19b",
-    "skills/no-hidden-changes/references/editing-files-safely.md": "7d0ee87e5663e3ec88fd991df38aace561e398fb53e091c0aff408bbeaba4cb6",
+    "skills/no-hidden-changes/references/editing-files-safely.md": "6236718afd4a8cc21dd7ed459e491ac70f317013e3540ad1950c727ba5cbb509",
     "skills/no-hidden-changes/references/first-run-reconciliation.md": "f9ef9d643a817196688df76d746935eb0c55b48a8373da87657c4ec23b2c0092",
     "skills/no-hidden-changes/references/native-paths.md": "e41ca8efd0d79603c55a263d789afe0f4c1107740b21ec2b2d92e4426de7bda5",
     "skills/no-hidden-changes/references/stale-state.md": "22b2c46aa2af37b5e93b682fa412ddae8cb56bcddb33f7d0eb79fa470ca46e80",
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "f730744e9ab92123ef902bef04446388fdf11d77",
+  "source_commit": "401c067616058f6ce9829a3538494b1612ee4653",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

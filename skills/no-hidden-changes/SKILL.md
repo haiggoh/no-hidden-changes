@@ -76,10 +76,12 @@ Detail: `references/derived-copies.md`.
 
 Detail: `references/version-control-history.md`.
 
-## Editing a file: make it recoverable first, and keep its mode
+## Editing or removing a file safely
 
 - **Back up before editing uncommitted work:** `git status --porcelain <path>` non-empty ⇒ first a timestamped copy (match the repo's backup convention, if any) or a commit staged by path on the right branch. Tracked is not recoverable; never clobber changes you did not make.
 - **Preserve file permissions:** a redirect-and-`mv` rewrite recreates the file at the default umask (a `600` secrets file becomes 644). Prefer in-place edits; otherwise capture the mode (`stat -f %Sp`), restore it with `chmod`, and compare before and after.
+
+- **Tool-made artifact removed?** Name producer; stop or watch it.
 
 Detail: `references/editing-files-safely.md`.
 
