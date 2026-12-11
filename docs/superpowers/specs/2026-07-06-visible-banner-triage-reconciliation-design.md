@@ -161,7 +161,7 @@ Remove the standalone mandatory Desktop caveat from the always-shown text.
 - **Steady state (markers present):** later sessions emit only the nudge, no
   `systemMessage`, no reconciliation prompt.
 - **Regression:** confirm the JSON output coexists with other SessionStart hooks
-  (e.g. the user's `joyia ping` telemetry) and does not error the session.
+  (e.g. the user's `<gateway-cli> ping` telemetry) and does not error the session.
 
 ## Rollout notes
 
