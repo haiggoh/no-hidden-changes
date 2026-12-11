@@ -145,7 +145,10 @@ _nhc_hash() { # stdin -> digest on stdout, empty when no hasher exists
 HOST_KEY="$(printf '%s' "$MACHINE_ID" | _nhc_hash)"
 LEGACY_HOST_KEY="$(printf '%s' "$(hostname 2>/dev/null || uname -n)" | _nhc_hash)"
 if [ -z "$HOST_KEY" ]; then
+  # exit before any marker is touched: an empty key would write global-reconciled-
+  # and permanently suppress reconciliation without having reconciled (validator 2026-12-12)
   printf 'no-hidden-changes: no hasher for the machine key (cksum/perl both missing) — skipping reconciliation this session\n' >&2
+  exit 0
 fi
 GLOBAL="$DIR/global-reconciled-${HOST_KEY}"
 GLOBAL_LEGACY="$DIR/global-reconciled-${LEGACY_HOST_KEY}"

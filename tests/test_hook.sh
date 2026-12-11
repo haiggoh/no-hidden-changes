@@ -276,23 +276,36 @@ PYCHK
 check $? "the skill's frontmatter is valid YAML (a colon-space description must be quoted)"
 
 echo "== Case K: host key falls back to perl md5 when cksum is unavailable (base floor) =="
-# A non-executable 'cksum' earlier on PATH makes command -v skip it (base macOS has no
-# cksum); the hook must then use perl's core Digest::MD5 and still print a 32-hex key —
-# an empty key silently wrote global-reconciled- markers (floor rollout Task 7, 2026-12-12).
+# Base macOS has no cksum. A non-executable stub does NOT hide cksum (command -v skips it
+# and finds /usr/bin/cksum), so build a PATH dir with symlinks to the base tools but NO
+# cksum — the hook must then use perl's core Digest::MD5 and print a 32-hex key. An empty
+# key silently wrote global-reconciled- markers (floor rollout Task 7, 2026-12-12).
 HK="$TMP/home_k"; mkdir -p "$HK"
-STUB="$TMP/stub"; mkdir -p "$STUB"; : > "$STUB/cksum"; chmod 644 "$STUB/cksum"
-PATH="$STUB:$PATH" NHC_EMIT_HOST_KEY=1 HOME="$HK" bash "$HOOK" </dev/null > "$HK/out" 2>&1
+STUB="$TMP/stub"; mkdir -p "$STUB"
+for t in sh bash sed head tail tr cut grep sort uniq awk cat cp mv rm mkdir rmdir touch ln echo printf env id uname date wc basename dirname find diff comm sleep mktemp perl jq shasum curl tar unzip zsh ls; do
+  for base in /bin /usr/bin; do
+    if [ -x "$base/$t" ]; then ln -sf "$base/$t" "$STUB/$t"; break; fi
+  done
+done
+[ -e "$STUB/cksum" ] && { check 1 "stub dir must not contain cksum"; }
+PATH="$STUB" NHC_EMIT_HOST_KEY=1 HOME="$HK" /bin/bash "$HOOK" </dev/null > "$HK/out" 2>&1
 mkey_k="$(sed -n 's/^machine //p' "$HK/out")"
-case $mkey_k in
-  [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) check 0 "md5 fallback key is 32-hex (got ${#mkey_k} chars)" ;;
-  *) check 1 "md5 fallback key missing/empty without cksum: $(cat "$HK/out")" ;;
-esac
+if grep -qE '^[0-9a-f]{32}$' <<<"$mkey_k"; then
+  check 0 "md5 fallback key is exactly 32 hex chars without cksum"
+else
+  check 1 "md5 fallback key missing/wrong without cksum: $(cat "$HK/out")"
+fi
 # and with cksum present the key is the cksum decimal (marker compatibility with CLT machines)
 cksum_k="$(mkey "$HK")"
 case $cksum_k in
   ''|*[!0-9]*) check 1 "cksum key should be decimal digits, got: $cksum_k" ;;
   *) check 0 "cksum key stays decimal when cksum exists ($cksum_k)" ;;
 esac
+if [ "$mkey_k" != "$cksum_k" ]; then
+  check 0 "fallback key differs from cksum key (fallback really ran)"
+else
+  check 1 "fallback key equals cksum key — the perl branch never ran"
+fi
 
 echo; echo "PASS=$pass FAIL=$fail"
 [ "$fail" -eq 0 ]
