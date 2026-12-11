@@ -123,6 +123,26 @@ These apps have no plugin marketplace. Open
 the rule block into **Settings → Custom Instructions** (or a Project's
 instructions).
 
+## Requirements and floor
+
+Base floor = an untouched Mac: `/bin/sh`, `/bin/bash` 3.2, **no** Command Line Tools, no
+Homebrew. This plugin is pure shell (no Python): the single door is the SessionStart hook
+`hooks/reconcile-check.sh`, which already runs there.
+
+| door | base-floor verdict | root-free route |
+|---|---|---|
+| SessionStart hook (`hooks/reconcile-check.sh` via `bash`) | WORKS | none needed — pure sh, bash 3.2 safe |
+
+One base-floor gap was fixed: `cksum` is not part of base macOS, and the machine-key hash
+silently produced an EMPTY key there (`global-reconciled-` markers). The hook now falls back
+to `perl`'s core `Digest::MD5` (perl ships with macOS) and keeps `cksum` when present, so
+marker keys stay compatible on CLT machines; if neither hasher exists it prints one reason
+instead of writing an empty key.
+
+`tests/test_doors.sh` asserts WORKS plus a non-empty host key at the base floor
+(`floor-sandbox.sh macos`). Floor declared in `rtc-ship.json`: `shell_floor` 3.2 (door tests
+as the floor test command).
+
 ## How it works
 
 Skills are model-invoked: Claude consults one when the task matches its

@@ -76,9 +76,9 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "acf23b90b45df72f81dd4e449210bcf430bdf512af28558bed7a6ff20ac4efc2",
+    ".claude-plugin/plugin.json": "1e48be9dbc8a79a9ea448430a2a5f0b5ac487073655f62487495709c2a9b3b95",
     "hooks/hooks.json": "6380fb8d1b447982b7211f74a8a931252d28281542f365a0ca7ebed30aae6e1a",
-    "hooks/reconcile-check.sh": "27f0ba588020fdc94fd57493a8a7c6f6ece60ebe9263c0b85d5c2f1c3d15bf7c",
+    "hooks/reconcile-check.sh": "a4d4c950b3e85c0a6f972f73d8b39722183a9e1d242523c12af75f86a35f5ec0",
     "scripts/sudo-in-terminal.sh": "1bef986107db13752883eee4e357fa3e103f4502083d2db0ea1cb656abe9ba53",
     "skills/no-hidden-changes/SKILL.md": "1f1e48c09ff878a015439139d9b2af9ef01cdacd4fbc253750e43cf5e480845b",
     "skills/no-hidden-changes/references/automation-survey-and-records.md": "9dc8d56744b22c919cd5ec27cf901cfb20351c0ecfba49a2943e36fbd3580124",
@@ -90,7 +90,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "74e4dbc296d5bedbab427fdc9a6179a4e4489f0a",
+  "source_commit": "bf37df8e2ca7626103baf215fe1f86cb7624b709",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

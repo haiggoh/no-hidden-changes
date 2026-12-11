@@ -130,8 +130,23 @@ _machine_uuid() {
 }
 MACHINE_ID="$(_machine_uuid)"
 [ -n "$MACHINE_ID" ] || MACHINE_ID="$(hostname 2>/dev/null || uname -n)"
-HOST_KEY="$(printf '%s' "$MACHINE_ID" | cksum | tr -d ' ')"
-LEGACY_HOST_KEY="$(printf '%s' "$(hostname 2>/dev/null || uname -n)" | cksum | tr -d ' ')"
+# cksum is NOT part of base macOS (Command Line Tools) — on an untouched Mac the old line
+# silently produced an EMPTY host key and global-reconciled- markers. Keep cksum when
+# present (marker compatibility for CLT machines), fall back to perl's core Digest::MD5
+# (perl ships with base macOS), and if neither exists say so once instead of writing an
+# empty key.
+_nhc_hash() { # stdin -> digest on stdout, empty when no hasher exists
+  if command -v cksum >/dev/null 2>&1; then
+    cksum | tr -d ' '
+  elif command -v perl >/dev/null 2>&1; then
+    perl -MDigest::MD5=md5_hex -e 'local $/; print md5_hex(<STDIN>)' 2>/dev/null
+  fi
+}
+HOST_KEY="$(printf '%s' "$MACHINE_ID" | _nhc_hash)"
+LEGACY_HOST_KEY="$(printf '%s' "$(hostname 2>/dev/null || uname -n)" | _nhc_hash)"
+if [ -z "$HOST_KEY" ]; then
+  printf 'no-hidden-changes: no hasher for the machine key (cksum/perl both missing) — skipping reconciliation this session\n' >&2
+fi
 GLOBAL="$DIR/global-reconciled-${HOST_KEY}"
 GLOBAL_LEGACY="$DIR/global-reconciled-${LEGACY_HOST_KEY}"
 GLOBAL_SNOOZE="$DIR/global-snoozed-${HOST_KEY}"

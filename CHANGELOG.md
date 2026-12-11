@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.2.1] — 2026-12-12 — base-floor fix: machine-key hash falls back to perl when cksum is absent; shell_floor 3.2 declared with door tests
+
+### Fixed — empty machine key on an untouched Mac (floor rollout Task 7, READY instance)
+
+- `cksum` is not part of base macOS (it comes with the Command Line Tools), so on a Mac
+  without CLT the host-key hash silently produced an EMPTY key and the hook wrote
+  `global-reconciled-` markers. `_nhc_hash` now uses `cksum` when present (marker keys
+  unchanged on CLT machines, so no re-arm for existing installs) and falls back to `perl`'s
+  core `Digest::MD5` (perl ships with base macOS); if neither hasher exists the hook prints
+  ONE reason instead of writing an empty key.
+- `tests/test_hook.sh` Case K pins both branches (32-hex md5 key with a non-executable
+  `cksum` stub on PATH; decimal cksum key when cksum exists). Suite 58/0.
+- `tests/test_doors.sh` (new) probes the SessionStart hook at the base floor
+  (`floor-sandbox.sh macos`) and asserts the host-key seam prints a non-empty key there —
+  RED before the fix (empty key), green after. Runs under `sh` and `/bin/bash` 3.2.
+- `rtc-ship.json` declares `shell_floor` 3.2 with the door tests as the floor test command
+  (the repo is pure shell; no python floor). Gate: `--test-only` EXIT:0 — hook suite 58/0,
+  sudo suite, pytest 10/10, shell floor (bash 3.2) pass.
+- README gains "Requirements and floor".
+
 ## [2.2.0] — 2026-12-10 — obs 0213: removing a tool-created artifact needs its producer stopped or watched
 
 ### Added — removing a tool-created artifact is unfinished until its producer is dealt with

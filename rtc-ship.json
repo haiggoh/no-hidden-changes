@@ -8,7 +8,8 @@
   "changelog": "CHANGELOG.md",
   "test_cmd": "bash tests/test_hook.sh && bash tests/test_sudo_in_terminal.sh",
 
-
+  "shell_floor": "3.2",
+  "shell_floor_test_cmd": "sh tests/test_doors.sh",
 
   "refresh_plugin": "no-hidden-changes",
   "require_default_branch_checkout": true

@@ -275,5 +275,24 @@ assert isinstance(d, dict) and "description" in d, "frontmatter must define a de
 PYCHK
 check $? "the skill's frontmatter is valid YAML (a colon-space description must be quoted)"
 
+echo "== Case K: host key falls back to perl md5 when cksum is unavailable (base floor) =="
+# A non-executable 'cksum' earlier on PATH makes command -v skip it (base macOS has no
+# cksum); the hook must then use perl's core Digest::MD5 and still print a 32-hex key —
+# an empty key silently wrote global-reconciled- markers (floor rollout Task 7, 2026-12-12).
+HK="$TMP/home_k"; mkdir -p "$HK"
+STUB="$TMP/stub"; mkdir -p "$STUB"; : > "$STUB/cksum"; chmod 644 "$STUB/cksum"
+PATH="$STUB:$PATH" NHC_EMIT_HOST_KEY=1 HOME="$HK" bash "$HOOK" </dev/null > "$HK/out" 2>&1
+mkey_k="$(sed -n 's/^machine //p' "$HK/out")"
+case $mkey_k in
+  [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) check 0 "md5 fallback key is 32-hex (got ${#mkey_k} chars)" ;;
+  *) check 1 "md5 fallback key missing/empty without cksum: $(cat "$HK/out")" ;;
+esac
+# and with cksum present the key is the cksum decimal (marker compatibility with CLT machines)
+cksum_k="$(mkey "$HK")"
+case $cksum_k in
+  ''|*[!0-9]*) check 1 "cksum key should be decimal digits, got: $cksum_k" ;;
+  *) check 0 "cksum key stays decimal when cksum exists ($cksum_k)" ;;
+esac
+
 echo; echo "PASS=$pass FAIL=$fail"
 [ "$fail" -eq 0 ]
