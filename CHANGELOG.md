@@ -1,5 +1,36 @@
 # Changelog
 
+## [2.3.0] — 2026-12-14 — native-surface spawning via the vendored spawn kit (K9b)
+
+### Added — sudo-in-terminal.sh opens its window on the caller's own surface
+
+- `scripts/sudo-in-terminal.sh` now opens its Terminal window through the vendored
+  spawn kit (`lib/spawn/spawn.sh open --surface auto`, vendored from run-to-completion
+  1.17.4 via door-kit, never hand-edited) instead of a hand-written osascript: a Herdr
+  tab when the parent is a Herdr tab, Terminal otherwise. The banner, the pre-entered
+  sudo line and the `--verify` polling are unchanged (pinned by the sudo suite).
+- The release gate (`.rtc/pre-flight.sh`) re-checks the kit's manifest checksums AND
+  staleness against the rtc source (`door-kit check --kit spawn --against "$RTC_ROOT" .`):
+  exit 1 hand-edited/missing, 3 stale, 4 rtc source unavailable all FAIL the release;
+  a missing kit manifest is a hard FAIL, never a skip. `portable/` carries `lib/spawn`
+  and is gate-checked fresh (`build-portable.py --check`).
+
+### Fixed — the ship gate propagates a failing door-kit rc (review 2026-12-14)
+
+- The gate ran `if ! door-kit check …; then _rc=$?` — the inverting `!` makes `$?` 0 there,
+  so a hand-edited or stale kit printed FAILED and still exited 0. Captured with
+  `|| _dk_rc=$?` instead; the gate now exits with door-kit's rc.
+  `tests/test_sudo_in_terminal.sh` gains a fake-RTC_ROOT case (door-kit exits 3) proving
+  propagation: red before (gate exited 0), green after (exits 3).
+
+### Verification
+
+- `bash tests/test_hook.sh` PASS=59 FAIL=0; `bash tests/test_sudo_in_terminal.sh` ALL PASS
+  (incl. the new rc-propagation case); `sh tests/test_doors.sh` floor green;
+  `.rtc/pre-flight.sh` exits 0 with the rtc source present.
+- Independent validator dispatch (out-of-family) reviewed the diff; every finding was
+  checked against the real code and fixed red-first before this release.
+
 ## [2.2.1] — 2026-12-12 — base-floor fix: machine-key hash falls back to perl when cksum is absent; shell_floor 3.2 declared with door tests
 
 ### Fixed — empty machine key on an untouched Mac (floor rollout Task 7, READY instance)
