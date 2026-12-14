@@ -106,7 +106,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "88582261954b942ae2e6c5b46f545d2a88fa8a82",
+  "source_commit": "f3572a13fbedabab426ec5f42f2f7acf7ba3aeaf",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

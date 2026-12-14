@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.3.1] — 2026-12-14 — M2 QC fix: identity scrub before the kit call + kit re-vendor
+
+### Fixed — the spawned window no longer inherits the parent session's identity (M2 cross-repo QC, 2026-12-14)
+
+- `scripts/sudo-in-terminal.sh` handed the caller's full environment to the vendored spawn
+  kit, so a window opened from a running Claude Code session inherited its identity vars
+  (`CLAUDECODE`, `CLAUDE_CODE_SESSION_ID`, ...). The kit call now runs under `env -u` with
+  the plan-wide 11-var set, matching the other openers. Behavioral test: a fake plugin
+  root whose kit stub dumps its own env proves none of the planted vars reach the child.
+- `lib/spawn` re-vendored from run-to-completion 1.17.5 (the release gate correctly flagged
+  the 1.17.4 copy stale); `portable/` rebuilt. Suites ALL PASS.
+
 ## [2.3.0] — 2026-12-14 — native-surface spawning via the vendored spawn kit (K9b)
 
 ### Added — sudo-in-terminal.sh opens its window on the caller's own surface
