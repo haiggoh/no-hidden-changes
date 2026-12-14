@@ -169,4 +169,17 @@ fi
 [ -x "$HERE/../lib/spawn/spawn.sh" ]; check $? "lib/spawn/spawn.sh is vendored"
 [ -f "$HERE/../lib/spawn/door-kit.json" ]; check $? "the kit carries its door-kit manifest"
 
+# Review 2026-12-14 (driver, from the independent validator): `if ! cmd; then
+# _rc=$?` captures 0 — ! inverts the status — so the gate used to print FAILED
+# and exit 0, shipping a release with a hand-edited kit. A failing door-kit rc
+# must propagate as the gate's exit; a fake RTC_ROOT whose door-kit exits 3
+# makes that observable without touching the vendored kit.
+echo "== K9b review: a failing door-kit rc propagates out of the gate =="
+FK="$(mktemp -d)"; mkdir -p "$FK/bin"
+printf '#!/bin/sh\necho "fake door-kit" >&2\nexit 3\n' > "$FK/bin/door-kit"; chmod +x "$FK/bin/door-kit"
+OUT=$( cd "$HERE/.." && RTC_ROOT="$FK" bash "$GATE" 2>&1 ); rc=$?
+[ "$rc" = 3 ]; check $? "door-kit exit 3 propagates as the gate exit (got rc=$rc)"
+case "$OUT" in *FAILED*) check 0 "and reports FAILED";; *) check 1 "and reports FAILED ($OUT)";; esac
+rm -rf "$FK"
+
 [ "$fail" = 0 ] && echo "ALL PASS" || { echo "FAILURES"; exit 1; }

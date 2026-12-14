@@ -46,10 +46,13 @@ if [ -z "$RTC_ROOT" ] || [ ! -x "$RTC_ROOT/bin/door-kit" ]; then
   echo "✖ vendored kit present but the run-to-completion source is unavailable (RTC_ROOT=${RTC_ROOT:-<unresolved>}, no bin/door-kit) — FAIL (release gate; set RTC_ROOT to the run-to-completion checkout)" >&2
   exit 1
 fi
-if ! "$RTC_ROOT/bin/door-kit" check --kit spawn --against "$RTC_ROOT" .; then
-  _rc=$?
-  echo "✖ door-kit check FAILED (rc=$_rc): the vendored lib/spawn was hand-edited, is stale vs $RTC_ROOT, or the rtc source is unavailable (exit 4) — re-vendor with: $RTC_ROOT/bin/door-kit vendor --kit spawn ." >&2
-  exit "$_rc"
+# NB: never `if ! cmd; then _rc=$?` — ! inverts the status, so $? is 0 there;
+# capture with || so a hand-edited/stale kit fails the release with door-kit's rc.
+_dk_rc=0
+"$RTC_ROOT/bin/door-kit" check --kit spawn --against "$RTC_ROOT" . || _dk_rc=$?
+if [ "$_dk_rc" != 0 ]; then
+  echo "✖ door-kit check FAILED (rc=$_dk_rc): the vendored lib/spawn was hand-edited, is stale vs $RTC_ROOT, or the rtc source is unavailable (exit 4) — re-vendor with: $RTC_ROOT/bin/door-kit vendor --kit spawn ." >&2
+  exit "$_dk_rc"
 fi
 echo "✓ door-kit check: lib/spawn clean and current vs $RTC_ROOT"
 
