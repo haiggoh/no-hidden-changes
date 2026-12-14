@@ -11,10 +11,16 @@
 # admin group membership, but sudo still wants the password. Previously the only
 # option was to ask the user to retype the line somewhere else.
 #
-# Instead this opens Terminal.app with the command already entered and running, so
+# Instead this opens a REAL window with the command already entered and running, so
 # the user only types their password and presses return. With --verify it then
 # polls for the OUTCOME rather than reporting success just because a window
 # opened — a cancelled or mistyped prompt must not look like it worked.
+#
+# The window is opened by the vendored spawn kit (lib/spawn/spawn.sh, plan
+# 2026-12-12-native-surface-spawning): `open --surface auto` opens on the same
+# surface as the caller — a Herdr tab when the terminal id is live, Terminal
+# otherwise — and owns the AppleScript and its quoting. The banner, the
+# pre-entered sudo line and the --verify polling below are unchanged.
 #
 # Example:
 #   sudo-in-terminal.sh \
@@ -49,41 +55,36 @@ if [ -n "$VERIFY" ] && eval "$VERIFY" >/dev/null 2>&1; then
 	exit 0
 fi
 
-# Build the AppleScript in Python so quotes and backslashes in the command cannot
-# break out of the string literal.
-SCRIPT=$(COMMAND="$COMMAND" LABEL="$LABEL" python3 <<'PY'
-import os
-
-command = os.environ["COMMAND"]
-label = os.environ.get("LABEL", "")
-
-banner = "Claude needs your password"
-if label:
-    banner += f" to {label}"
+# The vendored spawn kit, resolved next to this script (never a hardcoded checkout
+# path): scripts/ sits directly under the repo root, which carries lib/spawn/.
+SELF_DIR=$(cd -P "$(dirname "$0")" 2>/dev/null && pwd -P)
+PLUGIN_ROOT="${CLAUDE_PLUGIN_ROOT:-$(dirname "$SELF_DIR")}"
+KIT="$PLUGIN_ROOT/lib/spawn/spawn.sh"
+if [ ! -x "$KIT" ]; then
+  echo "error: the vendored spawn kit is missing at $KIT — install lib/spawn next to this script (re-vendor with door-kit)" >&2
+  exit 1
+fi
+# A physical, symlink-free cwd for the window (the kit resolves --cwd too; handing
+# an opener an unresolved path is Do-not 3 of the spawning plan).
+CWD=$(cd -P "$PWD" 2>/dev/null && pwd -P); [ -n "$CWD" ] || CWD="$HOME"
 
 # echo a short explanation first so the window is self-describing rather than a
 # bare password prompt appearing out of nowhere.
-full = f"clear; echo '=== {banner} ==='; echo; {command}"
+banner="Claude needs your password"
+if [ -n "$LABEL" ]; then
+  banner="$banner to $LABEL"
+fi
+FULL="clear; echo '=== $banner ==='; echo; $COMMAND"
 
-
-def applescript_quote(value: str) -> str:
-    return value.replace("\\", "\\\\").replace('"', '\\"')
-
-
-print(
-    'tell application "Terminal"\n'
-    "  activate\n"
-    f'  do script "{applescript_quote(full)}"\n'
-    "end tell"
-)
-PY
-)
-
-echo "opening Terminal window with the command pre-entered…"
-osascript -e "$SCRIPT" >/dev/null || {
-	echo "error: could not drive Terminal.app (Automation permission?)" >&2
-	exit 1
-}
+# argv is handed to the kit, which shell-quotes each word: quotes and backslashes
+# in the command cannot break out of the string literal.
+echo "opening a window on the native surface with the command pre-entered…"
+if ! OUT=$("$KIT" open --surface auto --cwd "$CWD" --title "$banner" -- /bin/zsh -c "$FULL"); then
+  printf '%s\n' "$OUT" >&2
+  echo "error: could not open a window (see above)" >&2
+  exit 1
+fi
+printf '%s\n' "$OUT"
 
 if [ -z "$VERIFY" ]; then
 	echo "OPENED: no --verify given, cannot confirm completion"

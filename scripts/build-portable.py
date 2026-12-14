@@ -59,6 +59,10 @@ COPY_FILES = [
     "hooks/hooks.json",
     "hooks/reconcile-check.sh",
     "scripts/sudo-in-terminal.sh",
+    "lib/spawn/spawn.sh",
+    "lib/spawn/pretrust.py",
+    "lib/spawn/labels.json",
+    "lib/spawn/CONTRACT.md",
     "skills/no-hidden-changes/SKILL.md",
     "skills/no-hidden-changes/references/automation-survey-and-records.md",
     "skills/no-hidden-changes/references/derived-copies.md",
@@ -95,8 +99,16 @@ COMPONENTS = [
     {"path": "scripts/sudo-in-terminal.sh", "kind": "script",
      "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
      "surfaces": {"chat": False, "cowork": False, "code": True},
-     "notes": "host-only: needs a real Terminal.app window + osascript — a Cowork sandbox "
-              "cannot open windows, so the skill routes Cowork/Chat to the host Code tab"},
+     "notes": "host-only: needs a real window + a TTY for sudo — a Cowork sandbox cannot "
+              "open windows, so the skill routes Cowork/Chat to the host Code tab; opens "
+              "through the vendored spawn kit (K9b)"},
+    {"path": "lib/spawn/spawn.sh", "kind": "script",
+     "adaptation_class": "native-unchanged", "evidence_level": "source-inspected",
+     "surfaces": {"chat": False, "cowork": False, "code": True},
+     "notes": "vendored spawn kit (run-to-completion, door-kit, K9b) — opens the sudo window "
+              "on the native surface (a live Herdr terminal id opens a tab, else Terminal); "
+              "never edited here, re-vendored from the rtc source and pinned by the "
+              ".rtc/pre-flight.sh door-kit gate"},
 ]
 
 
