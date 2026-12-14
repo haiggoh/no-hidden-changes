@@ -182,4 +182,24 @@ OUT=$( cd "$HERE/.." && RTC_ROOT="$FK" bash "$GATE" 2>&1 ); rc=$?
 case "$OUT" in *FAILED*) check 0 "and reports FAILED";; *) check 1 "and reports FAILED ($OUT)";; esac
 rm -rf "$FK"
 
+# M2 QC 2026-12-14: the kit child env must be scrubbed of the parent session's identity.
+# Behavioral proof: a fake plugin root (CLAUDE_PLUGIN_ROOT) whose lib/spawn/spawn.sh dumps
+# its own env, with identity vars planted in the caller's env.
+echo "== M2 QC: the kit child env is scrubbed of the parent session identity =="
+FK2="$(mktemp -d)"; mkdir -p "$FK2/lib/spawn"
+cat > "$FK2/lib/spawn/spawn.sh" <<'STUB'
+#!/bin/sh
+env > "$ENVDUMP"
+exit 0
+STUB
+chmod +x "$FK2/lib/spawn/spawn.sh"
+ENVDUMP="$FK2/env.dump" CLAUDECODE=1 CLAUDE_PID=4242 CLAUDE_CODE_SESSION_ID=parent \
+CLAUDE_CODE_ENTRYPOINT=cli CLAUDE_ENV_FILE=/tmp/x CLAUDE_PROJECT_DIR=/x \
+CLAUDE_PLUGIN_ROOT="$FK2" bash "$SCRIPT" --command "true" --verify "false" --timeout 1 --label "env scrub" > /dev/null 2>&1; rc=$?
+[ -f "$FK2/env.dump" ]; check $? "the fake kit ran and dumped its env (script rc=$rc, NOT_VERIFIED expected)"
+for v in CLAUDECODE CLAUDE_PID CLAUDE_CODE_SESSION_ID CLAUDE_CODE_ENTRYPOINT CLAUDE_ENV_FILE CLAUDE_PROJECT_DIR; do
+  if grep -q "^$v=" "$FK2/env.dump" 2>/dev/null; then check 1 "$v leaked to the kit child env"; else check 0 "$v scrubbed from the kit child env"; fi
+done
+rm -rf "$FK2"
+
 [ "$fail" = 0 ] && echo "ALL PASS" || { echo "FAILURES"; exit 1; }

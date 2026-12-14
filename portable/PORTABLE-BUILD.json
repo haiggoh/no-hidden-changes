@@ -95,7 +95,7 @@
     "lib/spawn/labels.json": "63aef6ff28f6c2a1882756b51291f1df368b0e053508dc2a06ce0e562e4ab5ac",
     "lib/spawn/pretrust.py": "58915562fe9654ded9a77b3711402861747894753ab7468c688172d5006be52e",
     "lib/spawn/spawn.sh": "0cfea8f675418ccaf14af3c8c7119e79b8a090f1f25587d967ade38a7c715782",
-    "scripts/sudo-in-terminal.sh": "4308d91486fc49fc7828fbe91f2ab5cc3c782ca46f40153b36fb84f388274b2b",
+    "scripts/sudo-in-terminal.sh": "d623fdaf464024874a7d81ecd504400dd327902c0b02bae90c4eb73ef601902b",
     "skills/no-hidden-changes/SKILL.md": "1f1e48c09ff878a015439139d9b2af9ef01cdacd4fbc253750e43cf5e480845b",
     "skills/no-hidden-changes/references/automation-survey-and-records.md": "9dc8d56744b22c919cd5ec27cf901cfb20351c0ecfba49a2943e36fbd3580124",
     "skills/no-hidden-changes/references/derived-copies.md": "9b6ebacc5dff94f54068ea1ce49284a21290332ecbc6bed110bfdde84e8ed19b",
@@ -106,7 +106,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "915f4ee0be96477caedd5bf0630637a952d2f044",
+  "source_commit": "36f140a1fdbd325b5493d8d2a0844f22dd5ec6a4",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

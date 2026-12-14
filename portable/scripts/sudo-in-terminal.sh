@@ -78,8 +78,14 @@ FULL="clear; echo '=== $banner ==='; echo; $COMMAND"
 
 # argv is handed to the kit, which shell-quotes each word: quotes and backslashes
 # in the command cannot break out of the string literal.
+# M2 QC 2026-12-14: scrub the parent session's identity (the plan-wide 11-var set) before
+# the kit runs — a window opened from a running session must not inherit its identity.
 echo "opening a window on the native surface with the command pre-entered…"
-if ! OUT=$("$KIT" open --surface auto --cwd "$CWD" --title "$banner" -- /bin/zsh -c "$FULL"); then
+if ! OUT=$(env -u CLAUDECODE -u CLAUDE_PID -u CLAUDE_CODE_SESSION_ID -u CLAUDE_CODE_CHILD_SESSION \
+           -u CLAUDE_CODE_ENTRYPOINT -u CLAUDE_PROJECT_DIR -u CLAUDE_ENV_FILE \
+           -u CLAUDE_CODE_MESSAGING_SOCKET -u CLAUDE_CODE_MESSAGING_TOKEN \
+           -u CLAUDE_CODE_CHILD_NOTES_DIR -u CLAUDE_CODE_SESSION_ATTENDED \
+           "$KIT" open --surface auto --cwd "$CWD" --title "$banner" -- /bin/zsh -c "$FULL"); then
   printf '%s\n' "$OUT" >&2
   echo "error: could not open a window (see above)" >&2
   exit 1
