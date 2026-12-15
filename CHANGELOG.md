@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.3.2] — 2026-12-15 — Desktop sudo pinned to Terminal; spawn kit 1.17.7
+
+### Tested — a Claude Desktop parent opens a Terminal for sudo, never a Desktop draft
+
+- From a Claude Desktop session, the spawn kit's `auto` surface would pick a `claude://`
+  draft, which cannot take a sudo password. `scripts/sudo-in-terminal.sh` stays on Terminal
+  only because its identity scrub removes `CLAUDE_CODE_ENTRYPOINT` before the kit call, and
+  nothing pinned that. `tests/test_sudo_in_terminal.sh` now runs the helper with
+  `CLAUDE_CODE_ENTRYPOINT=claude-desktop-3p` behind the kit's sink and faked drivers, and
+  asserts one terminal record and no desktop record. Removing the scrub flag turns both
+  checks red.
+
+### Changed — spawn kit re-vendored from run-to-completion 1.17.7
+
+- The release gate flagged the 1.17.5 copy stale. New in the kit: the window opens in the
+  parent's own terminal app (`TERM_PROGRAM` = Apple Terminal, iTerm2 or WezTerm); any other
+  value falls back to Terminal.app and says so. `portable/` rebuilt.
+
 ## [2.3.1] — 2026-12-14 — M2 QC fix: identity scrub before the kit call + kit re-vendor
 
 ### Fixed — the spawned window no longer inherits the parent session's identity (M2 cross-repo QC, 2026-12-14)
