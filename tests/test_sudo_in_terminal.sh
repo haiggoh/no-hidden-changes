@@ -156,6 +156,30 @@ OUT=$( cd "$K9B" && env -u CLAUDE_CODE_ENTRYPOINT -u HC_TERMINAL_ID -u TERM_PROG
 [ "$rc" = 1 ]; check $? "a never-satisfied --verify exits 1 after the timeout"
 case "$OUT" in *NOT_VERIFIED*) check 0 "says NOT_VERIFIED, not a silent success";; *) check 1 "says NOT_VERIFIED ($OUT)";; esac
 
+echo "== a --verify containing a bare exit cannot kill the driver =="
+# A port/LISTEN check is naturally written with exit. Evaluated in the driver's own shell, it
+# ends the driver silently: no window, no verdict (free-agents hotfix2 fixed this once).
+OUT=$( cd "$K9B" && env -u CLAUDE_CODE_ENTRYPOINT -u HC_TERMINAL_ID -u TERM_PROGRAM \
+  PATH="$DRIVERS:$PATH" SPAWN_SINK="$K9B/sink-bare-exit.jsonl" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
+  bash "$SCRIPT" --command "sudo true" --verify "exit 1" --timeout 1 2>&1 ); rc=$?
+[ "$rc" = 1 ]; check $? "a bare-exit predicate still ends in rc 1 (rc=$rc)"
+case "$OUT" in *NOT_VERIFIED*) check 0 "and the driver reports NOT_VERIFIED, not silence";; *) check 1 "and the driver reports NOT_VERIFIED, not silence (got: $OUT)";; esac
+[ -s "$K9B/sink-bare-exit.jsonl" ]; check $? "the window was still requested"
+OUT=$( env -u CLAUDE_CODE_ENTRYPOINT -u HC_TERMINAL_ID -u TERM_PROGRAM \
+  PATH="$DRIVERS:$PATH" SPAWN_SINK="$K9B/sink-bare-exit0.jsonl" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
+  bash "$SCRIPT" --command "sudo false" --verify "exit 0" 2>&1 ); rc=$?
+case "$OUT" in *ALREADY_SATISFIED*) check 0 "a bare 'exit 0' predicate counts as satisfied";; *) check 1 "a bare 'exit 0' predicate counts as satisfied (got: $OUT)";; esac
+
+echo "== --help prints usage, exits 0, runs nothing =="
+OUT="$(bash "$SCRIPT" --help 2>&1)"; rc=$?
+[ "$rc" = 0 ]; check $? "--help exits 0 (rc=$rc)"
+for w in --command --verify --timeout --label ALREADY_SATISFIED VERIFIED NOT_VERIFIED; do
+  case "$OUT" in *"$w"*) check 0 "--help names $w";; *) check 1 "--help names $w";; esac
+done
+case "$OUT" in *"opening a window"*) check 1 "--help opens no window";; *) check 0 "--help opens no window";; esac
+OUT="$(bash "$SCRIPT" -h 2>&1)"; rc=$?
+[ "$rc" = 0 ]; check $? "-h is the same as --help"
+
 echo "== K9b: the release gate re-checks the vendored kit against the rtc source =="
 GATE="$HERE/../.rtc/pre-flight.sh"
 [ -f "$GATE" ]; check $? ".rtc/pre-flight.sh exists"

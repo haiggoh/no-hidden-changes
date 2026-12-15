@@ -34,8 +34,32 @@ VERIFY=""
 TIMEOUT=300
 LABEL=""
 
+usage() {
+	cat <<'USAGE'
+sudo-in-terminal.sh — run a command that needs a password in a REAL window, then
+confirm by outcome that it worked.
+
+usage: sudo-in-terminal.sh --command "<cmd>" [--verify "<shell test>"]
+                           [--timeout SECONDS] [--label "what this does"]
+  --command   the line to pre-enter in the window (required)
+  --verify    a shell test that passes only once the change took effect; evaluated
+              in a subshell, so a predicate may use exit
+  --timeout   seconds to wait for --verify (default 300)
+  --label     what the command does, shown in the window banner
+  -h, --help  print this help and exit 0
+
+verdict lines:
+  ALREADY_SATISFIED  --verify held before anything ran: no window opened (exit 0)
+  VERIFIED           --verify held after the window opened (exit 0)
+  NOT_VERIFIED       --verify still failed at the timeout (exit 1)
+  OPENED             no --verify given: the window opened, completion unknown (exit 0)
+env: SPAWN_SINK (test fence of the vendored spawn kit: record, open nothing)
+USAGE
+}
+
 while [ $# -gt 0 ]; do
 	case "$1" in
+		-h|--help) usage; exit 0 ;;
 		--command) COMMAND="${2:-}"; shift 2 ;;
 		--verify)  VERIFY="${2:-}";  shift 2 ;;
 		--timeout) TIMEOUT="${2:-300}"; shift 2 ;;
@@ -50,7 +74,9 @@ if [ -z "$COMMAND" ]; then
 fi
 
 # If the desired state already holds, do not interrupt the user at all.
-if [ -n "$VERIFY" ] && eval "$VERIFY" >/dev/null 2>&1; then
+# The predicate runs in a SUBSHELL: a check written with exit (a port/LISTEN loop) must
+# end the test, never this driver.
+if [ -n "$VERIFY" ] && ( eval "$VERIFY" ) >/dev/null 2>&1; then
 	echo "ALREADY_SATISFIED: nothing to do"
 	exit 0
 fi
@@ -100,7 +126,7 @@ fi
 echo "waiting up to ${TIMEOUT}s for the change to take effect…"
 elapsed=0
 while [ "$elapsed" -lt "$TIMEOUT" ]; do
-	if eval "$VERIFY" >/dev/null 2>&1; then
+	if ( eval "$VERIFY" ) >/dev/null 2>&1; then
 		echo "VERIFIED after ${elapsed}s"
 		exit 0
 	fi
