@@ -114,6 +114,21 @@ sink_has 'tell application'; check $? "the kit builds the AppleScript Terminal d
 sink_has 'sudo true'; check $? "the pre-entered sudo line is in argv"
 [ ! -s "$DLOG" ]; check $? "no real driver was called"
 
+echo "== a Claude Desktop parent still opens a TERMINAL, never a claude:// draft =="
+# The kit's auto surface would pick 'desktop' for CLAUDE_CODE_ENTRYPOINT=claude-desktop-3p and
+# open a prefilled Desktop draft, which cannot take a sudo password. The script's identity scrub
+# (env -u CLAUDE_CODE_ENTRYPOINT before the kit call) is what keeps it on Terminal: pin it here.
+CASE_SINK="$K9B/sink-desktop.jsonl"; rm -f "$CASE_SINK"
+CASE_OUT=$( cd "$K9B" && env -u HC_TERMINAL_ID -u TERM_PROGRAM -u SPAWN_HC_BIN \
+  CLAUDE_CODE_ENTRYPOINT=claude-desktop-3p \
+  PATH="$DRIVERS:$PATH" SPAWN_SINK="$CASE_SINK" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
+  bash "$SCRIPT" --command "sudo true" --label "k9b desktop" 2>&1 ); CASE_RC=$?
+[ "$CASE_RC" = 0 ]; check $? "exits 0 after opening ($(printf '%s' "$CASE_OUT" | tail -1))"
+[ "$(sink_lines)" = 1 ]; check $? "exactly one spawn-kit sink record"
+sink_has '"surface": "terminal"'; check $? "Desktop parent -> one terminal sink line"
+if sink_has '"surface": "desktop"'; then check 1 "no Desktop draft (it cannot type a password)"; else check 0 "no Desktop draft (it cannot type a password)"; fi
+[ ! -s "$DLOG" ]; check $? "no real driver was called"
+
 echo "== K9b: a satisfied --verify never reaches the kit =="
 SINK_A="$K9B/sink-already.jsonl"; rm -f "$SINK_A"
 OUT=$( env -u CLAUDE_CODE_ENTRYPOINT -u HC_TERMINAL_ID -u TERM_PROGRAM \
