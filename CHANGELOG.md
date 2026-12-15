@@ -1,5 +1,19 @@
 # Changelog
 
+## [2.3.3] — 2026-12-15 — sudo-in-terminal --help and subshell --verify
+
+### Fixed — `scripts/sudo-in-terminal.sh`
+
+- `--help` (and `-h`) now prints the usage, every flag, the four verdict lines
+  (`ALREADY_SATISFIED`, `VERIFIED`, `NOT_VERIFIED`, `OPENED`) and `SPAWN_SINK`, then
+  exits 0 without opening a window. Before, it was rejected as an unknown argument.
+- `--verify` runs in a subshell. A predicate written with `exit`, such as a port check
+  loop, used to end the driver itself, silently: no window and no verdict. Now it only
+  ends the test, and the driver reports `VERIFIED` or `NOT_VERIFIED` as usual. Found by
+  free-agents' `tests/test_sudo_in_terminal.sh`, which drives the deployed copy.
+- `tests/test_sudo_in_terminal.sh`: 12 new checks, red before the fix. Removing the
+  subshell from the first check turns the bare-`exit` checks red again.
+
 ## [2.3.2] — 2026-12-15 — Desktop sudo pinned to Terminal; spawn kit 1.17.7
 
 ### Tested — a Claude Desktop parent opens a Terminal for sudo, never a Desktop draft

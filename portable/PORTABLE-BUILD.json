@@ -88,14 +88,14 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "22f6b448865baae0cfe3798c65fe13994f13e62fc833b0bde005be1fae1a3067",
+    ".claude-plugin/plugin.json": "769997a95a821016634f6f013b284877f0ac4f128a885e1bbeca6388908ce885",
     "hooks/hooks.json": "6380fb8d1b447982b7211f74a8a931252d28281542f365a0ca7ebed30aae6e1a",
     "hooks/reconcile-check.sh": "4533106fc0457a01a30726c7fd0778202563a375aa9ca27be2e8da7a52602a16",
     "lib/spawn/CONTRACT.md": "9552ed70507ca0dbc4139075f1a652b8ee65fa3bd06044e48770f8fe540179e4",
     "lib/spawn/labels.json": "6ced0ae7753cccf912a6f3fc64153e233a39c006e3ff87f176384b6ad2465ffb",
     "lib/spawn/pretrust.py": "58915562fe9654ded9a77b3711402861747894753ab7468c688172d5006be52e",
     "lib/spawn/spawn.sh": "168ddf6ff8e7c2630fff688a323b536a01d2aae408887ec9e84211469fe69b2a",
-    "scripts/sudo-in-terminal.sh": "d623fdaf464024874a7d81ecd504400dd327902c0b02bae90c4eb73ef601902b",
+    "scripts/sudo-in-terminal.sh": "1144489147a1314c5aaade960a283dc0450d9b540f52d97969de7d37deaabd7d",
     "skills/no-hidden-changes/SKILL.md": "1f1e48c09ff878a015439139d9b2af9ef01cdacd4fbc253750e43cf5e480845b",
     "skills/no-hidden-changes/references/automation-survey-and-records.md": "9dc8d56744b22c919cd5ec27cf901cfb20351c0ecfba49a2943e36fbd3580124",
     "skills/no-hidden-changes/references/derived-copies.md": "9b6ebacc5dff94f54068ea1ce49284a21290332ecbc6bed110bfdde84e8ed19b",
@@ -106,7 +106,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "96f2c042923a04525370b8cbacae00ebd99f0f8b",
+  "source_commit": "5c9b89c66098a71353f77c00e99809c55adfeee0",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }
