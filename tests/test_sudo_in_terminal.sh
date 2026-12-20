@@ -73,6 +73,13 @@ fi
 exit 0
 STUB
 chmod +x "$HCSTUB"
+# Since rtc 1.19.0 the kit opens a Herdr tab whenever `hc` is installed and answers. A "plain" case
+# means NO Herdr: drivers without hc on a system-only PATH (the real hc must not be reachable either,
+# or the kit would probe the live Herdr server).
+NOHC="$K9B/drivers-nohc"; mkdir -p "$NOHC"
+for d in osascript open launchctl; do cp "$DRIVERS/$d" "$NOHC/$d"; done
+NOHC_PATH="$NOHC:/usr/bin:/bin:/usr/sbin:/sbin"
+[ -z "$(PATH="$NOHC_PATH" command -v hc)" ]; check $? "planted: no hc reachable on the no-Herdr PATH"
 
 k9b_open() { # k9b_open <name> <cwd> [herdr] — no --verify, so the script opens then exits 0
   CASE_NAME=$1; CASE_CWD=$2; CASE_MODE=${3:-plain}
@@ -84,7 +91,7 @@ k9b_open() { # k9b_open <name> <cwd> [herdr] — no --verify, so the script open
       bash "$SCRIPT" --command "sudo true" --label "k9b $CASE_NAME" 2>&1 )
   else
     CASE_OUT=$( cd "$CASE_CWD" && env -u CLAUDE_CODE_ENTRYPOINT -u HC_TERMINAL_ID -u TERM_PROGRAM -u SPAWN_HC_BIN \
-      PATH="$DRIVERS:$PATH" SPAWN_SINK="$CASE_SINK" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
+      PATH="$NOHC_PATH" SPAWN_SINK="$CASE_SINK" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
       bash "$SCRIPT" --command "sudo true" --label "k9b $CASE_NAME" 2>&1 )
   fi
   CASE_RC=$?
@@ -105,7 +112,7 @@ sink_has '=== Claude needs your password to k9b herdr ==='; check $? "the banner
 sink_has 'sudo true'; check $? "the pre-entered sudo line is in argv"
 [ ! -s "$DLOG" ]; check $? "no real driver (osascript/open/hc) was called"
 
-echo "== K9b: a plain env (no live herdr id) opens ONE terminal sink line =="
+echo "== K9b: a plain env (Herdr not installed) opens ONE terminal sink line =="
 k9b_open plain "$K9B" plain
 [ "$CASE_RC" = 0 ]; check $? "exits 0 after opening"
 [ "$(sink_lines)" = 1 ]; check $? "exactly one spawn-kit sink record"
@@ -121,7 +128,7 @@ echo "== a Claude Desktop parent still opens a TERMINAL, never a claude:// draft
 CASE_SINK="$K9B/sink-desktop.jsonl"; rm -f "$CASE_SINK"
 CASE_OUT=$( cd "$K9B" && env -u HC_TERMINAL_ID -u TERM_PROGRAM -u SPAWN_HC_BIN \
   CLAUDE_CODE_ENTRYPOINT=claude-desktop-3p \
-  PATH="$DRIVERS:$PATH" SPAWN_SINK="$CASE_SINK" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
+  PATH="$NOHC_PATH" SPAWN_SINK="$CASE_SINK" CLAUDE_CONFIG_DIR="$CFG" HOME="$HOME_T" \
   bash "$SCRIPT" --command "sudo true" --label "k9b desktop" 2>&1 ); CASE_RC=$?
 [ "$CASE_RC" = 0 ]; check $? "exits 0 after opening ($(printf '%s' "$CASE_OUT" | tail -1))"
 [ "$(sink_lines)" = 1 ]; check $? "exactly one spawn-kit sink record"
