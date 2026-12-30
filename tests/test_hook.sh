@@ -190,7 +190,9 @@ i=0
 while kill -0 "$HOOKPID" 2>/dev/null && [ "$i" -lt 30 ]; do sleep 0.1; i=$((i+1)); done
 if kill -0 "$HOOKPID" 2>/dev/null; then
   # Reap the blocked reader too, or a regression leaves a stuck process behind. Direct
-  # children only: without setsid there is no private process group to signal here.
+  # children only: without setsid there is no private process group to signal here. (The
+  # `setsid` command is Linux-only — macOS ships none — so this test cannot portably start the
+  # hook in its own group; perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV' would, on both.)
   pkill -P "$HOOKPID" 2>/dev/null || true
   kill "$HOOKPID" 2>/dev/null; wait "$HOOKPID" 2>/dev/null
   check 1 "hook returns within 3s when stdin never reaches EOF (it blocked)"
