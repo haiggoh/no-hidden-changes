@@ -88,7 +88,7 @@
     }
   ],
   "files": {
-    ".claude-plugin/plugin.json": "75f3b5287b2d8cefdd6f63e6b306637e9f00e916d1b916191d1bd024bda6b105",
+    ".claude-plugin/plugin.json": "7c2ad6e50116fe08f2b442c2fc8559bffaee6f5e38be02adc8e1cf5cba773921",
     "hooks/hooks.json": "6380fb8d1b447982b7211f74a8a931252d28281542f365a0ca7ebed30aae6e1a",
     "hooks/reconcile-check.sh": "4533106fc0457a01a30726c7fd0778202563a375aa9ca27be2e8da7a52602a16",
     "lib/spawn/CONTRACT.md": "55f2102db4140f7bd1b0dc6949d2e5041eb1d897f8f8389a6512732c6dbff046",
@@ -106,7 +106,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "05a451b8df37adb306ca4437914775038ee0e17a",
+  "source_commit": "9532554ce4cc896b3e09158bf7f8132c00aafd06",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

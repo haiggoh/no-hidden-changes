@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.3.5] — 2026-12-31 — setsid explained where it appears
+
+### Docs — setsid explained where it is mentioned
+- `tests/test_hook.sh` mentions `setsid`. Its comment now says in place that the `setsid` command is
+  Linux-only (macOS ships none), so the test cannot portably start the hook in its own process group, and
+  names the portable route on both systems: `perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV'`. Comment only;
+  no behaviour change.
+
 ## [2.3.4] — 2026-12-20 — chore: spawn kit re-vendored to rtc 1.19.1
 
 ### Changed — vendored spawn kit updated to run-to-completion 1.19.1
