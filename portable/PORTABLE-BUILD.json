@@ -91,10 +91,10 @@
     ".claude-plugin/plugin.json": "7c2ad6e50116fe08f2b442c2fc8559bffaee6f5e38be02adc8e1cf5cba773921",
     "hooks/hooks.json": "6380fb8d1b447982b7211f74a8a931252d28281542f365a0ca7ebed30aae6e1a",
     "hooks/reconcile-check.sh": "4533106fc0457a01a30726c7fd0778202563a375aa9ca27be2e8da7a52602a16",
-    "lib/spawn/CONTRACT.md": "55f2102db4140f7bd1b0dc6949d2e5041eb1d897f8f8389a6512732c6dbff046",
+    "lib/spawn/CONTRACT.md": "75c6a7633d722f217ac5eaf38bc5ee98ba27dba4938d3f163cdffa022955d025",
     "lib/spawn/labels.json": "6ced0ae7753cccf912a6f3fc64153e233a39c006e3ff87f176384b6ad2465ffb",
     "lib/spawn/pretrust.py": "58915562fe9654ded9a77b3711402861747894753ab7468c688172d5006be52e",
-    "lib/spawn/spawn.sh": "afde9f65b684362320a9bb4b6bd17f00b47780228c72fc54e7c3e58818ddf57d",
+    "lib/spawn/spawn.sh": "38e26c521e4ee7799a09844e769adebc726e6ff73a12b6570b9b90dbf5b9728e",
     "scripts/sudo-in-terminal.sh": "1144489147a1314c5aaade960a283dc0450d9b540f52d97969de7d37deaabd7d",
     "skills/no-hidden-changes/SKILL.md": "1f1e48c09ff878a015439139d9b2af9ef01cdacd4fbc253750e43cf5e480845b",
     "skills/no-hidden-changes/references/automation-survey-and-records.md": "9dc8d56744b22c919cd5ec27cf901cfb20351c0ecfba49a2943e36fbd3580124",
@@ -106,7 +106,7 @@
     "skills/no-hidden-changes/references/version-control-history.md": "9ca0887ce6173cd2c6eabcee1708fa533a7ebc960a045695d56657dbfdbcef16"
   },
   "schema": "haiggoh-portable-build/1",
-  "source_commit": "9532554ce4cc896b3e09158bf7f8132c00aafd06",
+  "source_commit": "3f39b52fad4dba836edddf607922ec490309abbd",
   "source_repo": "haiggoh/no-hidden-changes",
   "transform_version": "1"
 }

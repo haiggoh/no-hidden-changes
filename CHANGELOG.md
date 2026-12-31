@@ -8,6 +8,11 @@
   names the portable route on both systems: `perl -MPOSIX -e 'POSIX::setsid(); exec @ARGV'`. Comment only;
   no behaviour change.
 
+### Changed — vendored spawn kit updated to run-to-completion 1.21.1
+- `lib/spawn/` is re-vendored from run-to-completion 1.21.1 (it was 1.19.1), so the ship gate's
+  `door-kit check --kit spawn` passes again. It picks up rtc's fix where an empty osascript stderr could
+  end the kit early without a word (fb30265).
+
 ## [2.3.4] — 2026-12-20 — chore: spawn kit re-vendored to rtc 1.19.1
 
 ### Changed — vendored spawn kit updated to run-to-completion 1.19.1
